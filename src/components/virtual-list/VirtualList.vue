@@ -5,14 +5,13 @@
       <!-- 填充层：撑开虚拟总高度，可见项通过 translateY 偏移 -->
       <div :style="fillerStyle">
         <div :style="contentStyle" :class="ns.e('content')">
-          <template
+          <div
             v-for="(item, index) in visibleItems"
             :key="getItemKey(item)"
+            :ref="(el) => setItemRef(item, el as HTMLElement | null)"
           >
-            <div :ref="(el) => setItemRef(item, el as HTMLElement | null)">
-              <slot :item="item" :index="visibleRange.startIndex + index"></slot>
-            </div>
-          </template>
+            <slot :item="item" :index="visibleRange.startIndex + index"></slot>
+          </div>
         </div>
       </div>
     </me-scrollbar>
