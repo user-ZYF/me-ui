@@ -3,11 +3,11 @@
   <!-- <Tree /> -->
   <!-- <Table /> -->
   <!-- <Button /> -->
-  <!-- <Tooltip /> -->
+  <Tooltip />
   <!-- <Typewriter /> -->
   <!-- <VirtualList /> -->
    <!-- <Select /> -->
-   <Form />
+   <!-- <Form /> -->
 </template>
 
 <script lang="ts" setup>
@@ -15,9 +15,9 @@
 // import Tree from "./Tree.vue";
 // import Table from "./Table.vue";
 // import Button from "./Button.vue";
-// import Tooltip from "./Tooltip.vue";
+import Tooltip from "./Tooltip.vue";
 // import Select from './Select.vue'
-import Form from './Form.vue'
+// import Form from './Form.vue'
 // import Typewriter from "./Typewriter.vue";
 // import VirtualList from "./VirtualList.vue";
 </script>

@@ -62,12 +62,16 @@ const popperStyle = computed<CSSProperties>(() => ({
 }));
 
 /** 箭头样式（尺寸与位置均由 JS 统一计算） */
-const arrowStyle = computed<CSSProperties>(() => ({
-  width: `${ARROW_SIZE}px`,
-  height: `${ARROW_SIZE}px`,
-  left: `${props.position.arrowLeft}px`,
-  top: `${props.position.arrowTop}px`,
-}));
+const arrowStyle = computed<CSSProperties>(() => {
+  const side = props.position.placement.split('-')[0];
+  const edgeOffset = `${-ARROW_SIZE / 2}px`;
+  return {
+    width: `${ARROW_SIZE}px`,
+    height: `${ARROW_SIZE}px`,
+    ...(side === 'left' ? { right: edgeOffset } : { left: `${props.position.arrowLeft}px` }),
+    ...(side === 'top' ? { bottom: edgeOffset } : { top: `${props.position.arrowTop}px` }),
+  };
+});
 
 /** 受控时跳过 */
 function stopWhenControlled() {
