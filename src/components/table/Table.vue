@@ -9,6 +9,11 @@
       ns.m(actualSize),
     ]"
   >
+    <!-- 
+      表头表体分为两个table渲染用于解决两个问题：
+      1. 滚动条希望只出现在表体区域
+      2. 表体滚动时希望表头固定
+    -->
     <div
       :class="[
         ns.e('inner-wrapper'),

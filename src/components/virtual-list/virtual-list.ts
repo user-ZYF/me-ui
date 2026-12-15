@@ -4,27 +4,27 @@ import type { ItemKey } from './types';
 
 /** VirtualList Props 定义 */
 export const virtualListProps = {
-  /** 数据源 */
+  /** 数据列表 */
   data: {
     type: Array as PropType<any[]>,
     default: () => [],
   },
-  /** 容器高度，传入后启用虚拟滚动 */
+  /** 容器高度 */
   height: {
     type: Number,
     default: undefined,
   },
-  /** 每项预估高度，用于初始渲染前计算可见区间，实际高度由 DOM 测量后动态修正 */
+  /** 每项预估高度 */
   itemHeight: {
     type: Number,
     required: true as const,
   },
-  /** 获取项 key 的字段名或函数，用于高度缓存和列表项复用 */
+  /** 获取项 key 的字段名或函数 */
   itemKey: {
     type: [String, Number, Function] as PropType<string | number | ItemKey>,
     required: true as const,
   },
-  /** 视口外额外渲染的项数，缓解快速滚动时的空白 */
+  /** 视口外额外渲染的项数 */
   overscan: {
     type: Number,
     default: 5,

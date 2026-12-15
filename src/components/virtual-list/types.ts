@@ -5,19 +5,13 @@ export type ItemKey<T = any> = (item: T) => any;
  * 可见区间计算结果
  */
 export interface VisibleRange {
-  /**
-   * 列表总高度（所有项高度累加），
-   * 虚拟模式下用于撑开滚动条；非虚拟模式下为 undefined
-   */
+  /** 列表总高度*/
   totalHeight?: number;
   /** 可见区间起始索引（含） */
   startIndex: number;
   /** 可见区间结束索引（含） */
   endIndex: number;
-  /**
-   * 可见区间在总高度中的垂直偏移量（px），
-   * 用于 translateY 定位可见项；非虚拟模式下为 undefined
-   */
+  /** startIndex距离列表顶部的垂直偏移量 */
   offset?: number;
 }
 

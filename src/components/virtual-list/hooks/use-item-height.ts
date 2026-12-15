@@ -60,20 +60,20 @@ export function useItemHeights<T>(
   itemHeight: ComputedRef<number>,
   onResize: (changes: HeightChange[]) => void,
 ): HeightCollection<T> {
-  /** key → DOM 实例（shallowReactive：追踪增删但不代理 DOM 元素） */
+  /** key → DOM 实例 */
   const itemRefs = shallowReactive(new Map<any, HTMLElement>());
-  /** key → 实际高度（仅包含已渲染元素） */
+  /** key → 实际高度 */
   const heights = new Map<any, number>();
   /** key → index */
   const keyToIndex = new Map<any, number>();
   /** 更新标记 */
   const heightUpdateMark = ref(Symbol('height-update'));
-  /** 前缀和数组：prefixSums[i] = 项 0..i 的高度总和，prefixSums[n-1] = 总高度 */
+  /** 前缀和数组 */
   let prefixSums: number[] = [];
-  /** 前缀和是否脏（需要重建） */
+  /** 前缀和是否需要重建 */
   let prefixSumsDirty = true;
 
-  /** 渲染中的项元素列表（供 ResizeObserver 监听） */
+  /** 渲染中的项元素列表 */
   const observedEls = computed(() => [...itemRefs.values()]);
 
   /** 监听渲染中项的尺寸变化 */
@@ -82,7 +82,7 @@ export function useItemHeights<T>(
   watch(
     data,
     () => {
-      // 清理不再存在的高度缓存和 DOM 引用，避免 key 复用时使用过期缓存
+      // 最新数据源的keys集合
       const currentKeys = new Set<any>();
       keyToIndex.clear();
       for (let i = 0; i < data.value.length; i++) {
@@ -114,12 +114,12 @@ export function useItemHeights<T>(
     heightUpdateMark.value = Symbol('height-update');
   });
 
-  /** 重建前缀和数组 O(n) */
+  /** 重建前缀和数组 */
   function rebuildPrefixSums() {
+    prefixSumsDirty = false;
     const n = data.value.length;
     if (n === 0) {
       prefixSums = [];
-      prefixSumsDirty = false;
       return;
     }
     if (prefixSums.length !== n) {
@@ -130,7 +130,6 @@ export function useItemHeights<T>(
       sum += getItemHeight(getItemKey(data.value[i]));
       prefixSums[i] = sum;
     }
-    prefixSumsDirty = false;
   }
 
   /** 确保前缀和数组已构建 */
@@ -142,7 +141,6 @@ export function useItemHeights<T>(
 
   /** 遍历 DOM 实例，收集实际高度 */
   function doCollectHeight() {
-    // 批量收集高度变化，避免逐项回调导致 O(n²)
     const changes: HeightChange[] = [];
     itemRefs.forEach((el, key) => {
       // offsetParent 为 null 表示元素未挂载或 display:none，此时 offsetHeight 无意义，跳过测量
@@ -160,6 +158,7 @@ export function useItemHeights<T>(
           key,
           oldHeight: prevHeight,
           newHeight: offsetHeight,
+          // 暂时设置
           prevItemTop: 0,
         });
       }
@@ -191,7 +190,7 @@ export function useItemHeights<T>(
       doCollectHeight();
       return;
     }
-    /** 异步模式：rAF 节流收集，用于常规场景 */
+    /** 异步模式 */
     throttledCollectHeight();
   }
 
@@ -209,12 +208,12 @@ export function useItemHeights<T>(
       itemRefs.set(key, el);
       collectHeight();
     } else {
-      // 在>=3.5.0版本的vue中，旧dom在卸载时el会传递为null，此时itemRefs始终只会持有当前可视区间内的列表项的dom引用
+      // 在>=3.5.0版本的vue中，旧dom在卸载时el会传递为null
       itemRefs.delete(key);
     }
   }
 
-  /** 获取项高度，未缓存时回退到 itemHeight */
+  /** 获取项高度 */
   function getItemHeight(key: any): number {
     return heights.get(key) ?? itemHeight.value;
   }

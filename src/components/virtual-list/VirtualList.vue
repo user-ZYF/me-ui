@@ -19,7 +19,7 @@
 </template>
 
 <script lang="ts" setup>
-import { computed, reactive, ref, shallowRef, watch } from "vue";
+import { computed, ref, watch } from "vue";
 import type { CSSProperties } from "vue";
 
 import MeScrollbar from "@me-ui/components/scrollbar";
@@ -30,7 +30,7 @@ import { virtualListEmits, virtualListProps } from "./virtual-list";
 import { useItemHeights } from "./hooks/use-item-height";
 import type { HeightChange } from "./hooks/use-item-height";
 import { useScrollTo } from "./hooks/use-scroll-to";
-import type { ItemKey, ScrollTo, VisibleRange } from "./types";
+import type { ScrollTo, VisibleRange } from "./types";
 
 defineOptions({ name: "MeVirtualList", inheritAttrs: false });
 
@@ -42,18 +42,11 @@ const ns = useNamespace("virtual-list");
 /** MeScrollbar 引用 */
 const scrollbarRef = ref<InstanceType<typeof MeScrollbar>>();
 
-/** 是否启用虚拟滚动（需要容器高度和预估项高度） */
-const isVirtual = computed(() => {
-  const { height, itemHeight } = props;
-  return !!(height && itemHeight);
-});
-
-/** 是否真正进入虚拟模式（数据量超过容器高度） */
-const isVirtualActive = computed(() => {
+/** 虚拟滚动是否可用 */
+const isVirtualEnabled = computed(() => {
   const { height, itemHeight, data } = props;
   return (
-    isVirtual.value &&
-    data &&
+    !!(height && itemHeight) &&
     data.length > 0 &&
     itemHeight * data.length > (height || 0)
   );
@@ -68,26 +61,10 @@ const isAtBottom = ref(false);
 /** 数据源 */
 const items = computed(() => props.data);
 
-/** itemKey 解析函数 */
-const resolveKey = shallowRef<ItemKey>(
-  (_item) => undefined,
-);
-
-watch(
-  () => props.itemKey,
-  (val) => {
-    if (isFunction(val)) {
-      resolveKey.value = val;
-    } else {
-      resolveKey.value = (item: Record<string, any>) => item?.[val];
-    }
-  },
-  { immediate: true },
-);
-
 /** 获取列表项 key */
 function getItemKey(item: Record<string, any>) {
-  const key = resolveKey.value(item);
+  const { itemKey } = props;
+  const key = isFunction(itemKey) ? itemKey(item) : item?.[itemKey];
   if (isNil(key) || (isNumber(key) && Number.isNaN(key))) {
     throw new Error(
       "[me-virtual-list] getItemKey 返回了无效值（undefined / null / NaN），请检查 itemKey 配置是否正确",
@@ -96,15 +73,16 @@ function getItemKey(item: Record<string, any>) {
   return key;
 }
 
-/** 是否正在执行补偿，用于过滤补偿引起的假滚动事件 */
+/** 是否正在执行滚动补偿，用于过滤假滚动事件 */
 let isCompensating = false;
 
-/** 待消费的 jump 值（上方项目高度差累积，用于补偿 scrollTop） */
+/** 待消费的 jump 值（可见区域上方项目高度差累积，用于补偿 scrollTop） */
 let pendingJump = 0;
 
-/** 高度变化时批量计算 jump：只对顶部在可视区域上方的项目累积高度差 */
+/** 高度变化时批量计算 jump */
 function onResize(changes: HeightChange[]) {
   for (const change of changes) {
+    // 收集顶部在可视区域上方的项目的高度差
     if (change.prevItemTop < scrollTop.value) {
         const diff = change.newHeight - change.oldHeight;
         pendingJump += diff;
@@ -131,18 +109,16 @@ const {
 );
 
 /** 可见区间计算结果 */
-const visibleRange = reactive<VisibleRange>({
+const visibleRange = ref<VisibleRange>({
   totalHeight: undefined,
   startIndex: 0,
   endIndex: 0,
   offset: undefined,
 });
 
-/** 可见区间计算：非虚拟或数据量不足时渲染全部，否则按 scrollTop 二分查找可见区间 */
 watch(
   [
-    isVirtual,
-    isVirtualActive,
+    isVirtualEnabled,
     scrollTop,
     items,
     heightUpdateMark,
@@ -150,38 +126,37 @@ watch(
     () => props.overscan,
   ],
   () => {
-    // 非虚拟模式或数据量不足以启用虚拟滚动：渲染全部
-    if (!isVirtual.value || !isVirtualActive.value) {
-      // 非虚拟模式下不消费 pendingJump，避免残留值在切换为虚拟模式后被误用
+    if (!isVirtualEnabled.value) {
+      // 清空残留值避免下次再切换为虚拟模式后被误用
       pendingJump = 0;
-      Object.assign(visibleRange, {
+      visibleRange.value = {
         totalHeight: undefined,
         startIndex: 0,
         endIndex: items.value.length - 1,
         offset: undefined,
-      });
+      };
       return;
     }
 
-    /** 数据总量 */
+    // 数据总量
     const itemCount = items.value.length;
-    /** 可见区域顶部（当前滚动位置） */
+    // 可见区域顶部
     const visibleTop = scrollTop.value;
-    /** 预估高度和容器高度 */
+    // 预估高度和容器高度
     const { height, overscan } = props;
-    /** 可见区域底部（scrollTop + 容器高度） */
+    // 可见区域底部/
     const visibleBottom = visibleTop + height!;
 
     // 二分查找可见区间
     const rawStartIndex = findIndexByOffset(visibleTop);
     const rawEndIndex = findIndexByOffset(visibleBottom);
 
-    // 添加 overscan 缓冲区
+    // 考虑 overscan
     const startIndex = Math.max(0, rawStartIndex - overscan);
     const endIndex = Math.min(itemCount - 1, rawEndIndex + overscan);
-    /** 起始偏移量 */
+    // 起始偏移量
     const startOffset = getItemTop(startIndex);
-    /** 列表总高度 */
+    // 列表总高度
     const totalHeight = getTotalHeight();
 
     // 消费pendingJump，补偿scrollTop，避免跳变
@@ -191,12 +166,12 @@ watch(
       pendingJump = 0;
     }
 
-    Object.assign(visibleRange, {
+    visibleRange.value = {
       totalHeight,
       startIndex,
       endIndex,
       offset: startOffset,
-    });
+    };
   },
   { immediate: true },
 );
@@ -204,24 +179,24 @@ watch(
 /** 滚动事件处理 */
 function onScroll(top: number) {
   scrollTop.value = top;
-  // 补偿引起的假滚动，不向外部抛出事件，也不更新 isAtBottom（此时 DOM scrollHeight 尚未更新）
+  // 假滚动不向外部抛出事件
   if (isCompensating) {
     isCompensating = false;
     return;
   }
   const wrap = scrollbarRef.value?.wrapRef;
   if (wrap) {
-    // 2px 容差，应对浏览器浮点数精度和亚像素渲染导致的误差
+    // 容差应对浏览器浮点数精度和亚像素渲染导致的误差
     isAtBottom.value = top + wrap.clientHeight >= wrap.scrollHeight - 2;
   }
   emit("scroll", top);
 }
 
-/** 底部修正：高度收集导致 totalHeight 变化时，若用户在底部则同步修正 scrollTop */
+/** 底部修正 */
 watch(
-  [() => visibleRange.totalHeight, isAtBottom],
+  [() => visibleRange.value.totalHeight, isAtBottom],
   ([newTotal]) => {
-    if (!isVirtualActive.value || !isAtBottom.value || newTotal === undefined){
+    if (!isVirtualEnabled.value || !isAtBottom.value || newTotal === undefined){
       return;
     }
     const wrap = scrollbarRef.value?.wrapRef;
@@ -236,15 +211,16 @@ watch(
     },
 );
 
-/** 设置滚动位置（同步更新 DOM 和组件状态） */
+/** 设置滚动位置 */
 function setScrollTop(top: number) {
-  scrollbarRef.value?.setScrollTop(top);
-  // 同步更新scrollTop ref内容，确保visibleRange尽快更新，避免列表闪烁
   const wrap = scrollbarRef.value?.wrapRef;
-  // 读取DOM实际scrollTop，避免传入的top值越界
+  const prevTop = wrap?.scrollTop;
+  // 同步更新scrollTop，确保visibleRange尽快更新，避免列表闪烁
+  scrollbarRef.value?.setScrollTop(top);
+  // 回读 DOM 实际 scrollTop，避免传入的 top 值越界
   scrollTop.value = wrap ? wrap.scrollTop : top;
-  // 兜底：如果 DOM 未触发 scroll 事件（值被裁剪或无变化），手动重置补偿标记
-  if (isCompensating) {
+  // 新旧scrollTop一致时，onscroll不会触发，需要手动重置补偿标记
+  if (!wrap || wrap.scrollTop === prevTop) {
     isCompensating = false;
   }
 }
@@ -264,22 +240,20 @@ const scrollTo: ScrollTo = useScrollTo({
 
 /** 可见项 */
 const visibleItems = computed(() => {
-  return items.value.slice(visibleRange.startIndex, visibleRange.endIndex + 1);
+  return items.value.slice(visibleRange.value.startIndex, visibleRange.value.endIndex + 1);
 });
 
 /** 填充层样式 */
 const fillerStyle = computed<CSSProperties>(() => {
-  if (visibleRange.offset === undefined) return {};
   return {
-    height: `${visibleRange.totalHeight || 0}px`,
+    height: `${visibleRange.value.totalHeight || 0}px`,
   };
 });
 
 /** 内容层样式 */
 const contentStyle = computed<CSSProperties>(() => {
-  if (visibleRange.offset === undefined) return {};
   return {
-    transform: `translateY(${visibleRange.offset}px)`,
+    transform: `translateY(${visibleRange.value.offset || 0}px)`,
   };
 });
 
