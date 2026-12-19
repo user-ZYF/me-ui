@@ -158,13 +158,13 @@ export function useItemHeights<T>(
           key,
           oldHeight: prevHeight,
           newHeight: offsetHeight,
-          // 暂时设置
+          // 暂时设置为0
           prevItemTop: 0,
         });
       }
     });
     if (changes.length > 0) {
-      // 先确保前缀和反映变更前的高度状态
+      // 确保前缀和是变更前的最新状态
       ensurePrefixSums();
       // 获取变更项的顶部位置，同时应用高度更新到缓存
       for (const change of changes) {
