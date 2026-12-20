@@ -65,7 +65,7 @@ import type {
 } from '@me-ui/types/config';
 import type { ThemeTokens } from '../components/config-provider/types';
 
-/** 默认命名空间前缀（从 variables.module.less 导入，单一数据源） */
+/** 默认命名空间前缀 */
 export const defaultNamespace = namespace;
 
 /** 组件尺寸可选值 */
@@ -88,11 +88,7 @@ export const componentTypes: readonly ComponentType[] = [
   'info',
 ];
 
-/**
- * Token 配置：ThemeTokens key → CSS 变量名 + 默认值（单一数据源）
- * CSS 变量名和默认值均从 variables.module.less 导入
- * hasDerivedColors 为 true 的基础色会自动生成 light/dark 派生色
- */
+/** Token 配置 */
 export const tokenConfig: Record<keyof ThemeTokens, TokenConfigItem> = {
   colorPrimary: {
     cssVarName: cssVarColorPrimary,

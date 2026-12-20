@@ -1,3 +1,5 @@
+import tinycolor from 'tinycolor2';
+
 import {
   cssVarColorWarning,
   cssVarColorDanger,
@@ -43,19 +45,30 @@ const COLOR_PERCENT_OVERRIDES: Record<string, Record<string, number>> = {
 
 /**
  * 为基础色生成派生色 CSS 变量键值对
- * 内部自动查找该颜色的百分比覆盖，未覆盖则使用默认值
  * @param baseVar 基础色 CSS 变量名，如 --me-color-primary
+ * @param baseColor 基础色色值，如 #409eff
  * @returns 派生色 CSS 变量键值对
  */
-export function generateDerivedColors(baseVar: string): Record<string, string> {
+export function generateDerivedColors(
+  baseVar: string,
+  baseColor: string,
+): Record<string, string> {
+  const color = tinycolor(baseColor);
+  if (!color.isValid()) return {};
+
   const overrides = COLOR_PERCENT_OVERRIDES[baseVar];
   const result: Record<string, string> = {};
   for (const rule of DEFAULT_RULES) {
     const percent = overrides?.[rule.suffix] ?? rule.percent;
-    // color-mix 是现代 css 函数，可能存在兼容性问题
-    result[`${baseVar}${rule.suffix}`] =
-      `color-mix(in srgb, var(${baseVar}) ${percent}%, ${rule.base})`;
+    const base = rule.base === 'white' ? '#fff' : '#000';
+    result[`${baseVar}${rule.suffix}`] = tinycolor
+      .mix(color, base, 100 - percent)
+      .toHexString();
   }
+
+  const { r, g, b } = color.toRgb();
+  result[`${baseVar}-rgb`] = `${r} ${g} ${b}`;
+
   return result;
 }
 
@@ -82,7 +95,7 @@ export function getRootCssVarsText(
 
     // 派生色：自动生成 light/dark 变体
     if (hasDerivedColors) {
-      const derivedColors = generateDerivedColors(cssVarName);
+      const derivedColors = generateDerivedColors(cssVarName, defaultColor);
       for (const [name, value] of Object.entries(derivedColors)) {
         declarations.push(`  ${name}: ${value};`);
       }

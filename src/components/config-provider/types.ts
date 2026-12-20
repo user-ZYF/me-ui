@@ -1,7 +1,5 @@
 /**
  * 主题 Token 配置
- * 使用者可通过 ConfigProvider 的 theme prop 覆盖这些 CSS 变量
- * 颜色派生色（light/dark 变体）由 CSS color-mix() 自动计算，无需单独配置
  */
 export interface ThemeTokens {
   /** 主色 */

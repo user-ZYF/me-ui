@@ -134,6 +134,7 @@
   "devDependencies": {
     "@types/lodash": "^4.17.25",
     "@types/node": "^20.14.0",
+    "@types/tinycolor2": "^1.4.6",
     "@typescript-eslint/eslint-plugin": "^8.67.0",
     "@typescript-eslint/parser": "^8.67.0",
     "@vitejs/plugin-vue": "^5.1.0",
@@ -159,5 +160,8 @@
     "> 1%",
     "last 2 versions",
     "not dead"
-  ]
+  ],
+  "dependencies": {
+    "tinycolor2": "^1.6.0"
+  }
 }
