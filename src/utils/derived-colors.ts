@@ -107,7 +107,7 @@ export function getRootCssVarsText(
 /**
  * 将所有 CSS 变量注入 :root（基础变量 + 派生色）
  * 在库初始化时自动调用，确保只注入一次
- * @param config token 配置表，hasDerivedColors 为 true 的项会自动生成派生色
+ * @param config token 配置表
  */
 export function injectRootCssVars(
   config: Record<string, TokenConfigItem>,
