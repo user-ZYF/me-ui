@@ -16,8 +16,10 @@ import type { MeTree } from './components/tree';
 import type { MeTypewriter } from './components/typewriter';
 import type { MeVirtualList } from './components/virtual-list';
 
-declare module 'vue' {
-  export interface GlobalComponents {
+/**
+ * 全局组件类型成员表
+ */
+export interface MeUIComponents {
     MeButton: typeof MeButton;
     MeCheckbox: typeof MeCheckbox;
     MeCheckboxGroup: typeof MeCheckboxGroup;
@@ -40,7 +42,9 @@ declare module 'vue' {
     MeTree: typeof MeTree;
     MeTypewriter: typeof MeTypewriter;
     MeVirtualList: typeof MeVirtualList;
-  }
 }
 
-export {};
+// 注册全局组件类型
+declare module 'vue' {
+  interface GlobalComponents extends MeUIComponents {}
+}
