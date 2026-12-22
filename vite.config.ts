@@ -53,7 +53,6 @@ export default defineConfig(({ command }): UserConfig => ({
         // 1. 此处 entry 添加组件入口
         // 2. package.json 的 exports 添加对应子路径导出
         // 3. src/index.ts 导出该组件
-        // 4. src/components.d.ts 添加全局组件类型声明
         'index': resolve(__dirname, 'src/index.ts'),
         'button': resolve(__dirname, 'src/components/button/index.ts'),
         'checkbox': resolve(__dirname, 'src/components/checkbox/index.ts'),

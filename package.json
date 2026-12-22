@@ -31,73 +31,9 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./button": {
-      "types": "./dist/components/button/index.d.ts",
-      "import": "./dist/button.js"
-    },
-    "./checkbox": {
-      "types": "./dist/components/checkbox/index.d.ts",
-      "import": "./dist/checkbox.js"
-    },
-    "./config-provider": {
-      "types": "./dist/components/config-provider/index.d.ts",
-      "import": "./dist/config-provider.js"
-    },
-    "./form": {
-      "types": "./dist/components/form/index.d.ts",
-      "import": "./dist/form.js"
-    },
-    "./icon": {
-      "types": "./dist/components/icon/index.d.ts",
-      "import": "./dist/icon.js"
-    },
-    "./input": {
-      "types": "./dist/components/input/index.d.ts",
-      "import": "./dist/input.js"
-    },
-    "./modal": {
-      "types": "./dist/components/modal/index.d.ts",
-      "import": "./dist/modal.js"
-    },
-    "./pagination": {
-      "types": "./dist/components/pagination/index.d.ts",
-      "import": "./dist/pagination.js"
-    },
-    "./radio": {
-      "types": "./dist/components/radio/index.d.ts",
-      "import": "./dist/radio.js"
-    },
-    "./select": {
-      "types": "./dist/components/select/index.d.ts",
-      "import": "./dist/select.js"
-    },
-    "./tag": {
-      "types": "./dist/components/tag/index.d.ts",
-      "import": "./dist/tag.js"
-    },
-    "./table": {
-      "types": "./dist/components/table/index.d.ts",
-      "import": "./dist/table.js"
-    },
-    "./tooltip": {
-      "types": "./dist/components/tooltip/index.d.ts",
-      "import": "./dist/tooltip.js"
-    },
-    "./tree": {
-      "types": "./dist/components/tree/index.d.ts",
-      "import": "./dist/tree.js"
-    },
-    "./typewriter": {
-      "types": "./dist/components/typewriter/index.d.ts",
-      "import": "./dist/typewriter.js"
-    },
-    "./scrollbar": {
-      "types": "./dist/components/scrollbar/index.d.ts",
-      "import": "./dist/scrollbar.js"
-    },
-    "./virtual-list": {
-      "types": "./dist/components/virtual-list/index.d.ts",
-      "import": "./dist/virtual-list.js"
+    "./*": {
+      "types": "./dist/components/*/index.d.ts",
+      "import": "./dist/*.js"
     },
     "./styles/*": "./dist/*.css",
     "./dist/*": "./dist/*",
@@ -109,8 +45,7 @@
   "sideEffects": [
     "**/*.css",
     "**/*.less",
-    "src/setup.ts",
-    "dist/setup*.js"
+    "**/setup*.{ts,js}"
   ],
   "scripts": {
     "dev": "vite",
@@ -122,13 +57,16 @@
     "test:coverage": "vitest run --coverage",
     "prepublishOnly": "pnpm run build"
   },
-  "peerDependencies": {
+  "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
     "@vueuse/core": "^14.4.0",
     "async-validator": "^4.2.5",
     "js-easing-functions": "^1.0.3",
     "lodash": "^4.17.21",
-    "uuid": "^14.0.1",
+    "tinycolor2": "^1.6.0",
+    "uuid": "^14.0.1"
+  },
+  "peerDependencies": {
     "vue": "^3.5.0"
   },
   "devDependencies": {
@@ -144,11 +82,9 @@
     "element-plus": "^2.14.6",
     "eslint": "^10.9.0",
     "eslint-plugin-vue": "^10.10.0",
-    "js-easing-functions": "^1.0.3",
     "jsdom": "^24.1.0",
     "less": "^4.2.0",
     "typescript": "^5.5.0",
-    "uuid": "^14.0.1",
     "vite": "^5.4.0",
     "vite-plugin-dts": "^5.1.0",
     "vite-plugin-lib-inject-css": "^2.2.2",
@@ -160,8 +96,5 @@
     "> 1%",
     "last 2 versions",
     "not dead"
-  ],
-  "dependencies": {
-    "tinycolor2": "^1.6.0"
-  }
+  ]
 }

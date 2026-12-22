@@ -17,7 +17,7 @@ npm install @zyf_dsb/me-ui
 pnpm add @zyf_dsb/me-ui
 ```
 
-Requires Vue `^3.3.0`. Peer dependencies (`lodash`, `async-validator`, `uuid`, `@vueuse/core`, `@element-plus/icons-vue`, `js-easing-functions`) are auto-installed by npm 7+ / pnpm.
+Vue `^3.5.0` is the only peer dependency. All other runtime dependencies are installed with Me UI.
 
 ## Usage
 
